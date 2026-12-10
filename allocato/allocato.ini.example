@@ -1,0 +1,28 @@
+; Copiare in allocato.ini e compilare. allocato.ini non va messo su git.
+
+[generale]
+; data di inizio fissa degli ordini (AND A.ORDER_DATE >= ...)
+data_inizio_ordini = 2026-03-01
+; ora della data limite per i lotti WFM (b.INSERT_TIME <= data_limite + ora)
+ora_limite_wfm = 06:00:00
+
+[wfm]
+; database MySQL WFM Italia
+host = 
+port = 3306
+database = 
+user = 
+password = 
+
+[nav]
+; database SQL Server Navision
+driver = ODBC Driver 17 for SQL Server
+server = 
+database = 
+company = FARMINA_IT_PRODUCTION
+; yes = autenticazione Windows (user/password ignorati)
+trusted_connection = yes
+user = 
+password = 
+; parametri ODBC aggiuntivi separati da ;  es. TrustServerCertificate=yes
+extra = 

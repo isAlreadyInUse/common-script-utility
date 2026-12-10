@@ -1,0 +1,28 @@
+# Allocato mensile
+
+Genera `allocato_MM_YYYY.xlsx` (colonne `COD`, `QTA`): l'allocato WFM per articolo
+degli ordini non ancora fatturati/spediti in Navision alla data limite.
+
+## Installazione (una volta)
+
+```
+pip install -r requirements.txt
+copy allocato.ini.example allocato.ini   (poi compilare le connessioni)
+```
+
+Per NAV serve un driver ODBC per SQL Server (es. "ODBC Driver 17 for SQL Server");
+il nome va scritto in `allocato.ini` alla voce `driver`.
+
+## Uso mensile
+
+```
+python genera_allocato.py --data-limite 2026-10-01
+```
+
+`--data-limite` è il primo giorno escluso: 2026-10-01 produce `allocato_09_2026.xlsx`
+(lotti WFM con INSERT_TIME <= 2026-10-01 06:00, documenti NAV con Posting Date < 2026-10-01).
+Senza parametro usa il 1° del mese corrente.
+
+La data di inizio ordini (fissa) e l'ora limite WFM sono in `allocato.ini`.
+Un ordine con almeno una fattura o spedizione in NAV è considerato chiuso
+(anche se fatturato solo in parte), come nel procedimento manuale.
