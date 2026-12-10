@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Genera il file mensile allocato_MM_YYYY.xlsx (colonne COD, QTA).
+"""Genera il file mensile ALLOCATO_<MESE>_<ANNO>.xlsx (colonne COD, QTA).
 
 Riproduce il procedimento manuale:
   1. WFM (MySQL): lotti allocati agli ordini di vendita alla data limite
@@ -12,6 +12,7 @@ Riproduce il procedimento manuale:
 Uso:
   python genera_allocato.py                         # data limite = 1° del mese corrente
   python genera_allocato.py --data-limite 2026-10-01
+  python genera_allocato.py --data-limite 2026-12-01 --nome ALLOCATO_NOV_2026
 """
 import argparse
 import configparser
@@ -42,6 +43,7 @@ SELECT sh.[Transfer Order No_] FROM [{company}$Transfer Shipment Header] sh
  WHERE sh.[Transfer Order No_] IN ({params}) AND sh.[Posting Date] < {ph}
 """
 
+MESI = ["GEN", "FEB", "MAR", "APR", "MAG", "GIU", "LUG", "AGO", "SET", "OTT", "NOV", "DIC"]
 NAV_CHUNK = 900  # SQL Server accetta al massimo 2100 parametri per query
 
 
@@ -137,7 +139,9 @@ def main():
                         "(default: 1° del mese corrente)")
     p.add_argument("--config", default=os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                                     "allocato.ini"))
-    p.add_argument("--output", help="file di uscita (default: allocato_MM_YYYY.xlsx)")
+    p.add_argument("--nome", "--output", dest="nome",
+                   help="nome del file di uscita, .xlsx facoltativo "
+                        "(default: ALLOCATO_<MESE>_<ANNO>, es. ALLOCATO_NOV_2026)")
     a = p.parse_args()
 
     cfg = configparser.ConfigParser(interpolation=None)
@@ -149,7 +153,9 @@ def main():
     data_inizio = gen["data_inizio_ordini"]
     data_limite_ora = f"{a.data_limite} {gen.get('ora_limite_wfm', '06:00:00')}"
     mese = a.data_limite - dt.timedelta(days=1)
-    output = a.output or f"allocato_{mese:%m_%Y}.xlsx"
+    output = a.nome or f"ALLOCATO_{MESI[mese.month - 1]}_{mese:%Y}"
+    if not output.lower().endswith(".xlsx"):
+        output += ".xlsx"
 
     print(f"WFM: allocato con INSERT_TIME <= {data_limite_ora}, ORDER_DATE >= {data_inizio}")
     righe = leggi_wfm(cfg["wfm"], data_limite_ora, data_inizio)
@@ -162,7 +168,8 @@ def main():
 
     allocato = calcola_allocato(righe, chiusi)
     scrivi_xlsx(output, allocato)
-    print(f"Creato {output}: {len(allocato)} articoli, totale {sum(allocato.values())}")
+    totale = sum(allocato.values())
+    print(f"Creato {output}: {len(allocato)} articoli, totale {totale.normalize():f}")
 
 
 if __name__ == "__main__":
