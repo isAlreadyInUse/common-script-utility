@@ -13,6 +13,16 @@ copy allocato.ini.example allocato.ini   (poi compilare le connessioni)
 Per NAV serve un driver ODBC per SQL Server (es. "ODBC Driver 17 for SQL Server");
 il nome va scritto in `allocato.ini` alla voce `driver`.
 
+## Utente in sola lettura su WFM
+
+`crea_utente_readonly.sql` crea su MariaDB l'utente `allocato_ro`, con permesso di sola
+lettura sulle 4 tabelle usate dalla query. Prima di eseguirlo come amministratore,
+sostituire nome del database, password e rete:
+
+```
+mysql -u root -p < crea_utente_readonly.sql
+```
+
 ## Uso mensile
 
 ```
