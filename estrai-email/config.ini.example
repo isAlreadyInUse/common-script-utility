@@ -1,0 +1,62 @@
+; Configurazione per estrai_email.py: copiare in config.ini e adattare.
+; Le righe che iniziano con ; o # sono commenti.
+; Liste: un valore per riga (rientrato) oppure separati da virgola.
+
+[file]
+; Percorso del file .mbox del Takeout (assoluto o relativo alla cartella da cui si lancia lo script)
+; es. Takeout/Mail/Tutti i messaggi compresi Spam e Cestino.mbox
+mbox = Tutti i messaggi compresi Spam e Cestino.mbox
+; Come salvare le email trovate:
+;   mbox     = un unico file .mbox (campo output)
+;   eml      = un file .eml per ogni email nella cartella cartella_eml
+;   entrambi = tutti e due
+formato = eml
+; File .mbox (usato con formato mbox o entrambi)
+output = risultati.mbox
+; Cartella per i file .eml (creata se non esiste; usata con formato eml o entrambi)
+cartella_eml = email_estratte
+; Riepilogo CSV (lascia vuoto per non crearlo)
+csv = risultati.csv
+
+[filtri]
+; Intervallo di date AAAA-MM-GG, estremi inclusi (vuoto = nessun limite)
+dal = 2024-01-01
+al = 2024-12-31
+; yes = prendi anche le email non lette
+includi_non_lette = no
+
+[esclusioni]
+; Basta una parte dell'indirizzo (es. noreply, @newsletter.it)
+mittenti =
+    noreply
+    @newsletter.it
+; Controlla To, Cc, Bcc e Delivered-To
+destinatari =
+    lista@azienda.it
+
+[parole_chiave]
+; Cercate in oggetto e corpo, maiuscole/minuscole indifferenti
+; (solo nell'oggetto se solo_oggetto = yes)
+;
+; JOLLY: l'asterisco * sostituisce zero o più lettere/cifre
+;   fattur*      -> fattura, fatture, fatturazione, fatturato...
+;   *fattura     -> fattura, prefattura, autofattura...
+;   not* di credit*  -> nota di credito, note di credito...
+
+; INCLUSE: l'email deve contenerle (vuoto = nessun vincolo)
+parole_incluse =
+    fattur*
+    contratt*
+; yes = devono esserci TUTTE le parole incluse, no = ne basta una
+tutte = no
+
+; ESCLUSE: se l'email ne contiene anche una sola viene scartata
+parole_escluse =
+    promo
+    annullata
+
+; yes = cerca solo nell'oggetto (vale per incluse ed escluse)
+solo_oggetto = no
+; yes = solo parole intere: "promo" NON scarta "promozione" né "compromesso"
+; no  = cerca anche dentro altre parole (vale per incluse ed escluse)
+parole_intere = yes
