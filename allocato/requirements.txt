@@ -1,3 +1,5 @@
 pymysql
-pyodbc
+pymssql
 openpyxl
+# solo se in allocato.ini [nav] libreria = pyodbc:
+# pyodbc

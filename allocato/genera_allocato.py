@@ -36,10 +36,10 @@ SELECT SUBSTRING_INDEX(y.ID_ITEM, ' ', 1) AS ITEM_CODE,
 
 QUERY_NAV = """
 SELECT h.[Order No_] FROM [{company}$Sales Invoice Header] h
- WHERE h.[Order No_] IN ({params}) AND h.[Posting Date] < ?
+ WHERE h.[Order No_] IN ({params}) AND h.[Posting Date] < {ph}
 UNION ALL
 SELECT sh.[Transfer Order No_] FROM [{company}$Transfer Shipment Header] sh
- WHERE sh.[Transfer Order No_] IN ({params}) AND sh.[Posting Date] < ?
+ WHERE sh.[Transfer Order No_] IN ({params}) AND sh.[Posting Date] < {ph}
 """
 
 NAV_CHUNK = 900  # SQL Server accetta al massimo 2100 parametri per query
@@ -75,7 +75,18 @@ def leggi_wfm(cfg, data_limite_ora, data_inizio):
         conn.close()
 
 
-def leggi_nav(cfg, ordini, data_limite):
+def connetti_nav(cfg):
+    """Restituisce (connessione, segnaposto dei parametri).
+    libreria = pymssql (default, si installa solo con pip) oppure pyodbc (serve un driver ODBC)."""
+    libreria = cfg.get("libreria", "pymssql").strip().lower()
+    if libreria == "pymssql":
+        import pymssql
+        server = cfg["server"].strip()
+        kw = {}
+        if cfg.get("port", "").strip():
+            kw["port"] = cfg["port"].strip()
+        return pymssql.connect(server=server, user=cfg["user"], password=cfg["password"],
+                               database=cfg["database"], **kw), "%s"
     import pyodbc
     parti = [f"DRIVER={{{cfg['driver']}}}", f"SERVER={cfg['server']}",
              f"DATABASE={cfg['database']}"]
@@ -84,16 +95,20 @@ def leggi_nav(cfg, ordini, data_limite):
     else:
         parti += [f"UID={cfg['user']}", f"PWD={cfg['password']}"]
     parti += [x for x in cfg.get("extra", "").split(";") if x]
-    conn = pyodbc.connect(";".join(parti))
+    return pyodbc.connect(";".join(parti)), "?"
+
+
+def leggi_nav(cfg, ordini, data_limite):
+    conn, ph = connetti_nav(cfg)
     chiusi = set()
     try:
         cur = conn.cursor()
         ordini = sorted(ordini)
         for i in range(0, len(ordini), NAV_CHUNK):
             blocco = ordini[i:i + NAV_CHUNK]
-            sql = QUERY_NAV.format(company=cfg["company"],
-                                   params=",".join("?" * len(blocco)))
-            cur.execute(sql, *blocco, data_limite, *blocco, data_limite)
+            sql = QUERY_NAV.format(company=cfg["company"], ph=ph,
+                                   params=",".join([ph] * len(blocco)))
+            cur.execute(sql, tuple(blocco) + (data_limite,) + tuple(blocco) + (data_limite,))
             chiusi.update(r[0] for r in cur.fetchall())
     finally:
         conn.close()

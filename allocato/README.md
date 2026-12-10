@@ -6,12 +6,14 @@ degli ordini non ancora fatturati/spediti in Navision alla data limite.
 ## Installazione (una volta)
 
 ```
-pip install -r requirements.txt
+python3 -m pip install --user -r requirements.txt
 copy allocato.ini.example allocato.ini   (poi compilare le connessioni)
 ```
 
-Per NAV serve un driver ODBC per SQL Server (es. "ODBC Driver 17 for SQL Server");
-il nome va scritto in `allocato.ini` alla voce `driver`.
+Per NAV lo script usa `pymssql` (nessun driver da installare, utente e password SQL Server).
+In alternativa, con `libreria = pyodbc` in `allocato.ini`, usa un driver ODBC: serve
+`pip install pyodbc` e il driver indicato alla voce `driver`; permette anche
+l'autenticazione Windows (`trusted_connection = yes`).
 
 ## Utente in sola lettura su WFM
 
